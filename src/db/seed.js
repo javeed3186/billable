@@ -15,17 +15,17 @@ export async function seedDemo() {
   if (await db.one('SELECT 1 FROM users WHERE email = $1', [DEMO_EMAIL])) return false;
 
   let user = await createUser(
-    { name: 'Asha Rao', email: DEMO_EMAIL, password: DEMO_PASSWORD },
+    { name: 'Shaik Mohammad Javeed', email: DEMO_EMAIL, password: DEMO_PASSWORD },
     { mcpToken: config.demoMcpToken || undefined },
   );
   user = await updateProfile(user, {
-    business_name: 'Asha Rao Design Studio',
-    business_email: 'hello@asharao.design',
+    business_name: 'Northstar Design Studio',
+    business_email: 'hello@northstar.design',
     business_address: '4th Floor, Prestige Tower\nMG Road, Bengaluru 560001\nIndia',
     tax_id: 'GSTIN 29ABCDE1234F1Z5',
     default_currency: 'INR',
     default_due_days: 14,
-    payment_instructions: 'UPI: asharao@okhdfc\nBank transfer: HDFC Bank, A/C 50100123456789, IFSC HDFC0000123',
+    payment_instructions: 'UPI: northstardesign@okhdfc\nBank transfer: HDFC Bank, A/C 50100123456789, IFSC HDFC0000123',
   });
 
   const t = today();
