@@ -1,0 +1,58 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <div class="page-head"><div><h1>Settings</h1><p class="muted">Your business profile appears on every invoice.</p></div></div>
+  <%- include('partials/flash') %>
+
+  <section class="card connect-card" id="connect">
+    <div class="connect-head">
+      <div>
+        <h2>Connect Claude</h2>
+        <p class="muted">Billable has no AI inside. Your own Claude does the writing through this private connector.</p>
+      </div>
+      <span class="chip">MCP · Streamable HTTP</span>
+    </div>
+    <label class="small strong" for="mcp-url"><span>Your personal connector URL <span class="muted">(keep it secret, like a password)</span></span></label>
+    <div class="copy-field">
+      <input readonly id="mcp-url" value="<%= mcpUrl %>">
+      <button class="btn btn-primary btn-sm" type="button" data-copy="#mcp-url">Copy</button>
+    </div>
+    <ol class="connect-steps">
+      <li>In Claude (web or desktop), open <strong>Settings → Connectors</strong> and choose <strong>Add custom connector</strong>.</li>
+      <li>Name it <strong>Billable</strong>, paste the URL above, and click <strong>Add</strong>. No sign-in is needed: the URL is your key.</li>
+      <li>In a new chat, enable Billable from the tools menu and ask: <em>"Create an invoice for Kettle &amp; Co: menu redesign ₹18,000 and 12 Instagram templates at ₹750, 18% GST."</em></li>
+    </ol>
+    <details class="small">
+      <summary>Using Claude Code or another MCP client?</summary>
+      <pre class="code">claude mcp add --transport http billable <%= mcpUrl %></pre>
+      <p class="muted">Or POST to <code><%= appUrl %>/mcp</code> with the header <code>Authorization: Bearer <%= user.mcp_token %></code>.</p>
+    </details>
+    <form method="post" action="/app/settings/rotate-token" data-confirm="Generate a new URL? The current one will stop working immediately." class="rotate">
+      <button type="submit" class="btn btn-ghost btn-sm">Regenerate URL</button>
+    </form>
+  </section>
+
+  <form method="post" action="/app/settings" class="card stack settings-form">
+    <h2>Business profile</h2>
+    <div class="grid-2">
+      <label>Your name<input name="name" maxlength="120" value="<%= values.name %>"></label>
+      <label>Business name<input name="business_name" maxlength="200" value="<%= values.business_name %>"></label>
+      <label>Business email<input type="email" name="business_email" value="<%= values.business_email %>"></label>
+      <label>Tax ID (GSTIN, VAT…)<input name="tax_id" maxlength="60" value="<%= values.tax_id %>"></label>
+    </div>
+    <label>Business address<textarea name="business_address" rows="3"><%= values.business_address %></textarea></label>
+    <div class="grid-2">
+      <label>Default currency
+        <select name="default_currency">
+          <% CURRENCIES.forEach(function (c) { %><option <%= c === values.default_currency ? 'selected' : '' %>><%= c %></option><% }) %>
+        </select>
+      </label>
+      <label>Payment term (days)<input type="number" min="0" max="365" name="default_due_days" value="<%= values.default_due_days %>"></label>
+    </div>
+    <label><span>Payment instructions <span class="muted small">(shown on every invoice: UPI ID, bank account, PayPal…)</span></span>
+      <textarea name="payment_instructions" rows="3"><%= values.payment_instructions %></textarea>
+    </label>
+    <div><button class="btn btn-primary" type="submit">Save profile</button></div>
+  </form>
+</main>
+<%- include('partials/foot') %>

@@ -1,0 +1,8 @@
+node_modules/
+.data/
+coverage/
+package-lock.json
+# EJS has no maintained Prettier plugin; Markdown and CSS are kept hand-formatted.
+views/
+*.md
+public/css/

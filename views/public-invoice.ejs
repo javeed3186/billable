@@ -1,0 +1,75 @@
+<%- include('partials/head', { bodyClass: 'public-page' }) %>
+<% const ds = invoice.display_status; %>
+<div class="public-bar no-print">
+  <div class="public-bar-inner">
+    <span class="small muted"><% if (isOwner) { %>Preview: this is what your client sees. <a href="/app/invoices/<%= encodeURIComponent(invoice.number) %>">Back to editor</a><% } else { %>Invoice from <%= owner.business_name || owner.name %><% } %></span>
+    <button class="btn btn-primary btn-sm" type="button" data-print>Download PDF</button>
+  </div>
+</div>
+
+<main class="paper">
+  <% if (ds === 'paid') { %><div class="stamp stamp-paid">Paid</div><% } %>
+  <% if (ds === 'void') { %><div class="stamp stamp-void">Void</div><% } %>
+
+  <header class="paper-head">
+    <div>
+      <div class="paper-brand"><%= owner.business_name || owner.name %></div>
+      <div class="paper-small pre"><%= owner.business_address %></div>
+      <div class="paper-small"><%= owner.business_email %></div>
+      <% if (owner.tax_id) { %><div class="paper-small"><%= owner.tax_id %></div><% } %>
+    </div>
+    <div class="paper-title">
+      <h1>Invoice</h1>
+      <div class="paper-number"><%= invoice.number %></div>
+      <% if (ds === 'overdue') { %><span class="badge badge-overdue">Overdue</span><% } %>
+    </div>
+  </header>
+
+  <section class="paper-meta">
+    <div>
+      <div class="label">Billed to</div>
+      <div class="strong"><%= invoice.client.name %></div>
+      <div class="paper-small pre"><%= invoice.client.address %></div>
+      <div class="paper-small"><%= invoice.client.email %></div>
+    </div>
+    <dl class="paper-dates">
+      <div><dt>Issue date</dt><dd><%= formatDate(invoice.issue_date) %></dd></div>
+      <div><dt>Due date</dt><dd><%= formatDate(invoice.due_date) %></dd></div>
+      <div class="amount-due"><dt>Amount due</dt><dd><%= ds === 'paid' ? formatMoney(0, invoice.currency) : invoice.total_formatted %></dd></div>
+    </dl>
+  </section>
+
+  <table class="paper-table">
+    <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      <% invoice.items.forEach(function (it) { %>
+        <tr>
+          <td><%= it.description %></td>
+          <td class="num"><%= it.quantity %></td>
+          <td class="num"><%= it.unit_price_formatted %></td>
+          <td class="num"><%= it.amount_formatted %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <dl class="paper-totals">
+    <div><dt>Subtotal</dt><dd><%= invoice.subtotal_formatted %></dd></div>
+    <% if (invoice.discount > 0) { %><div><dt>Discount</dt><dd>−<%= invoice.discount_formatted %></dd></div><% } %>
+    <% if (invoice.tax_rate > 0) { %><div><dt><%= invoice.tax_label %> (<%= invoice.tax_rate %>%)</dt><dd><%= invoice.tax_formatted %></dd></div><% } %>
+    <div class="grand"><dt>Total</dt><dd><%= invoice.total_formatted %></dd></div>
+  </dl>
+
+  <% if (owner.payment_instructions && ds !== 'paid' && ds !== 'void') { %>
+    <section class="paper-box">
+      <div class="label">How to pay</div>
+      <div class="pre"><%= owner.payment_instructions %></div>
+    </section>
+  <% } %>
+  <% if (invoice.notes) { %>
+    <section class="paper-notes pre"><%= invoice.notes %></section>
+  <% } %>
+
+  <footer class="paper-foot">Sent with Billable</footer>
+</main>
+<%- include('partials/foot') %>

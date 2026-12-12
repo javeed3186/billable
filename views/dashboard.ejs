@@ -1,0 +1,91 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <div class="page-head">
+    <div>
+      <h1>Invoices</h1>
+      <p class="muted">Ask Claude to draft one, or create it by hand.</p>
+    </div>
+    <a class="btn btn-primary" href="/app/invoices/new">+ New invoice</a>
+  </div>
+
+  <%- include('partials/flash') %>
+
+  <% if (summary.by_currency.length) {
+       const primary = summary.by_currency.find(function (c) { return c.currency === user.default_currency; }) || summary.by_currency[0];
+       const others = summary.by_currency.filter(function (c) { return c !== primary; }); %>
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-label">Outstanding</span>
+        <span class="stat-value"><%= primary.outstanding %></span>
+        <span class="stat-sub"><%= primary.open_invoices %> open invoice<%= primary.open_invoices === 1 ? '' : 's' %></span>
+      </div>
+      <div class="stat <%= primary.overdue_invoices ? 'stat-warn' : '' %>">
+        <span class="stat-label">Overdue</span>
+        <span class="stat-value"><%= primary.overdue %></span>
+        <span class="stat-sub"><%= primary.overdue_invoices ? primary.overdue_invoices + ' need a nudge' : 'All on time' %></span>
+      </div>
+      <div class="stat stat-good">
+        <span class="stat-label">Paid this month</span>
+        <span class="stat-value"><%= primary.paid_this_month %></span>
+        <span class="stat-sub"><%= primary.paid_all_time %> all time</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Drafts</span>
+        <span class="stat-value"><%= primary.drafts %></span>
+        <span class="stat-sub">Waiting for your review</span>
+      </div>
+    </div>
+    <% if (others.length) { %>
+      <p class="small muted other-currencies">
+        Also: <% others.forEach(function (o, i) { %><%= i ? ' · ' : '' %><strong><%= o.outstanding %></strong> outstanding in <%= o.currency %><%= o.overdue_invoices ? ' (' + o.overdue + ' overdue)' : '' %><% }) %>
+      </p>
+    <% } %>
+  <% } %>
+
+  <div class="card">
+    <% if (client) { %><div class="filter-note small">Showing invoices for <strong><%= client %></strong> · <a href="/app">Clear</a></div><% } %>
+    <div class="tabs">
+      <% [['all','All'],['draft','Drafts'],['sent','Sent'],['overdue','Overdue'],['paid','Paid'],['void','Void']].forEach(function (t) { %>
+        <a href="/app<%= t[0] === 'all' ? '' : '?status=' + t[0] %>" class="tab <%= status === t[0] ? 'active' : '' %>"><%= t[1] %></a>
+      <% }) %>
+    </div>
+
+    <% if (!invoices.length) { %>
+      <div class="empty">
+        <% if (status === 'all') { %>
+          <h3>No invoices yet</h3>
+          <p class="muted">Connect Claude, then try: <em>"Create an invoice for Acme: 10 hours of design at ₹2,000/hr, 18% GST."</em></p>
+          <a class="btn btn-primary" href="/app/settings#connect">Connect Claude</a>
+        <% } else { %>
+          <p class="muted">Nothing here.</p>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Number</th><th>Client</th><th>Issued</th><th>Due</th><th class="num">Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <% invoices.forEach(function (inv) { %>
+              <tr class="row-link" data-href="/app/invoices/<%= encodeURIComponent(inv.number) %>">
+                <td>
+                  <a href="/app/invoices/<%= encodeURIComponent(inv.number) %>" class="strong"><%= inv.number %></a>
+                  <% if (inv.source === 'claude') { %><span class="chip" title="Drafted by Claude">✦ Claude</span><% } %>
+                </td>
+                <td><%= inv.client %></td>
+                <td class="muted"><%= formatDate(inv.issue_date) %></td>
+                <td class="muted"><%= formatDate(inv.due_date) %></td>
+                <td class="num strong"><%= inv.total_formatted %></td>
+                <td>
+                  <%- include('partials/status', { s: inv.display_status }) %>
+                  <% if (inv.viewed && inv.status === 'sent') { %><span class="chip chip-soft" title="Client opened the link">Viewed</span><% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/foot') %>

@@ -1,0 +1,39 @@
+# Render Blueprint: one free web service + one free Postgres database, same region.
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repo -> Apply.
+services:
+  - type: web
+    name: billable
+    runtime: node
+    plan: free
+    region: singapore
+    # npm ci needs package-lock.json; dev tools (eslint, prettier) are skipped.
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '22'
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: DEMO_SEED
+        value: 'true'
+      # Internal connection string (no TLS needed inside Render's private network).
+      - key: DATABASE_URL
+        fromDatabase:
+          name: billable-db
+          property: connectionString
+      # APP_URL is optional: it defaults to RENDER_EXTERNAL_URL. Set it for a custom domain.
+
+databases:
+  - name: billable-db
+    plan: free
+    region: singapore
+    databaseName: billable
+    user: billable
+    # No public access: only services in this Render account can connect.
+    ipAllowList: []

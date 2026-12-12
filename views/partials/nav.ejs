@@ -1,0 +1,21 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="<%= user ? '/app' : '/' %>"><span class="brand-mark">B</span> Billable</a>
+    <% if (user) { %>
+      <nav class="nav">
+        <a href="/app" class="<%= path === '/app' || path.startsWith('/app/invoices') ? 'active' : '' %>">Invoices</a>
+        <a href="/app/clients" class="<%= path === '/app/clients' ? 'active' : '' %>">Clients</a>
+        <a href="/app/settings" class="<%= path === '/app/settings' ? 'active' : '' %>">Settings</a>
+      </nav>
+      <div class="nav-right">
+        <span class="muted small hide-sm"><%= user.business_name || user.name %></span>
+        <form method="post" action="/logout"><button class="btn btn-ghost btn-sm" type="submit">Log out</button></form>
+      </div>
+    <% } else { %>
+      <div class="nav-right">
+        <a class="btn btn-ghost btn-sm" href="/login">Log in</a>
+        <a class="btn btn-primary btn-sm" href="/signup">Start free</a>
+      </div>
+    <% } %>
+  </div>
+</header>

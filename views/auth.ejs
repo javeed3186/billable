@@ -1,0 +1,25 @@
+<%- include('partials/head', { bodyClass: 'auth-page' }) %>
+<main class="auth-wrap">
+  <a class="brand brand-lg" href="/"><span class="brand-mark">B</span> Billable</a>
+  <div class="card auth-card">
+    <h1><%= mode === 'signup' ? 'Create your account' : 'Welcome back' %></h1>
+    <p class="muted"><%= mode === 'signup' ? 'Free while in beta. No card required.' : 'Log in to your invoices.' %></p>
+    <%- include('partials/flash') %>
+    <form method="post" action="/<%= mode %>" class="stack">
+      <% if (mode === 'signup') { %>
+        <label>Your name<input name="name" required maxlength="120" value="<%= values.name || '' %>" autocomplete="name"></label>
+      <% } %>
+      <label>Email<input type="email" name="email" required value="<%= values.email || '' %>" autocomplete="email"></label>
+      <label>Password<input type="password" name="password" required minlength="<%= mode === 'signup' ? 8 : 1 %>" autocomplete="<%= mode === 'signup' ? 'new-password' : 'current-password' %>"></label>
+      <% if (mode === 'login' && typeof next !== 'undefined' && next) { %><input type="hidden" name="next" value="<%= next %>"><% } %>
+      <button class="btn btn-primary btn-block" type="submit"><%= mode === 'signup' ? 'Create account' : 'Log in' %></button>
+    </form>
+    <p class="small muted center">
+      <% if (mode === 'signup') { %>Already have an account? <a href="/login">Log in</a><% } else { %>New here? <a href="/signup">Create an account</a><% } %>
+    </p>
+  </div>
+  <% if (mode === 'login') { %>
+    <p class="small muted center">Reviewing? Use the demo: <code>demo@billable.app</code> / <code>Demo@1234</code></p>
+  <% } %>
+</main>
+<%- include('partials/foot') %>

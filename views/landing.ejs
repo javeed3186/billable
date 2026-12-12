@@ -1,0 +1,90 @@
+<%- include('partials/head', { bodyClass: 'landing' }) %>
+<%- include('partials/nav') %>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <p class="eyebrow">Invoicing for freelancers · works inside Claude</p>
+      <h1>Paste your timesheet into Claude.<br><span class="accent">Get paid from Billable.</span></h1>
+      <p class="lead">Claude reads your messy notes, emails and hours and drafts the invoice. Billable keeps it, lets you edit it, hosts a clean link for your client, and tells you when they've opened and paid it.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="/signup">Create free account</a>
+        <a class="btn btn-ghost btn-lg" href="/login">Try the demo</a>
+      </div>
+      <p class="small muted">Demo login: <code><%= demo.email %></code> / <code><%= demo.password %></code></p>
+    </div>
+
+    <div class="demo-visual" aria-hidden="true">
+      <div class="chat">
+        <div class="chat-head"><span class="dot"></span> Claude</div>
+        <div class="bubble bubble-user">Bill Kettle &amp; Co for this week: menu redesign 18k, 12 Instagram templates at 750 each, 18% GST, due in 14 days.</div>
+        <div class="bubble bubble-ai">
+          <span class="tool-chip">billable · create_invoice</span>
+          Done. <strong>INV-0007</strong> is a draft for <strong>₹31,860.00</strong>. Review it here before sending.
+        </div>
+      </div>
+      <div class="mini-invoice">
+        <div class="mini-row"><strong>INV-0007</strong><span class="badge badge-draft">Draft</span></div>
+        <div class="mini-line"><span>Menu redesign</span><span>₹18,000.00</span></div>
+        <div class="mini-line"><span>Instagram templates × 12</span><span>₹9,000.00</span></div>
+        <div class="mini-line muted"><span>GST 18%</span><span>₹4,860.00</span></div>
+        <div class="mini-total"><span>Total</span><span>₹31,860.00</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">How it works</h2>
+    <div class="grid-3">
+      <div class="step"><span class="step-n">1</span><h3>Ask Claude</h3><p>Paste hours from a spreadsheet, a WhatsApp thread or a client email. Claude turns it into clean line items.</p></div>
+      <div class="step"><span class="step-n">2</span><h3>Review in Billable</h3><p>The draft lands in your dashboard with your GSTIN, bank and UPI details. Totals and tax are calculated by Billable, not guessed.</p></div>
+      <div class="step"><span class="step-n">3</span><h3>Share and get paid</h3><p>Send your client a link they can open and print to PDF. See when they've viewed it, chase what's overdue, and mark it paid.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container two-col">
+    <div>
+      <h2 class="section-title">Why not just ask Claude?</h2>
+      <p class="muted">Claude is brilliant at writing an invoice. But a chat isn't a business system.</p>
+    </div>
+    <ul class="checks">
+      <li><strong>It stays live.</strong> A permanent link your client can open, after the chat is closed.</li>
+      <li><strong>It remembers.</strong> Invoice numbering, every client, every unpaid amount, in one place.</li>
+      <li><strong>The maths is exact.</strong> Totals, discounts and GST are computed in code, never generated.</li>
+      <li><strong>It tracks money.</strong> Drafts, sent, viewed, overdue and paid, so you know who owes you.</li>
+      <li><strong>No AI bill.</strong> Billable runs no AI. Your own Claude plan does the thinking, so we can stay cheap.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Simple pricing</h2>
+    <div class="pricing">
+      <div class="card price-card">
+        <h3>Free</h3>
+        <p class="price">₹0</p>
+        <ul class="checks small"><li>5 invoices / month</li><li>Claude connector</li><li>Client links &amp; PDF</li></ul>
+        <a class="btn btn-ghost btn-block" href="/signup">Start free</a>
+      </div>
+      <div class="card price-card featured">
+        <h3>Pro</h3>
+        <p class="price">₹299<span>/month</span></p>
+        <ul class="checks small"><li>Unlimited invoices &amp; clients</li><li>Overdue tracking &amp; view receipts</li><li>Multi-currency (USD, EUR, GBP…)</li></ul>
+        <a class="btn btn-primary btn-block" href="/signup">Start 14-day trial</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span><span class="brand-mark sm">B</span> Billable</span>
+    <span class="muted small">No AI inside. Your Claude does the writing, we do the bookkeeping.</span>
+  </div>
+</footer>
+<%- include('partials/foot') %>

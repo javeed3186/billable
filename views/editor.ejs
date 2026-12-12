@@ -1,0 +1,161 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<%
+  const locked = !isNew && (invoice.status === 'paid' || invoice.status === 'void');
+  const action = isNew ? '/app/invoices' : '/app/invoices/' + encodeURIComponent(invoice.number);
+  const ds = invoice.display_status || invoice.status;
+%>
+<main class="container">
+  <div class="page-head">
+    <div>
+      <a class="small muted back" href="/app">← All invoices</a>
+      <h1>
+        <%= isNew ? 'New invoice' : invoice.number %>
+        <% if (!isNew) { %><%- include('partials/status', { s: ds }) %><% } %>
+        <% if (invoice.source === 'claude') { %><span class="chip">✦ Drafted by Claude</span><% } %>
+      </h1>
+    </div>
+    <% if (!isNew && invoice.status !== 'draft') { %>
+      <a class="btn btn-ghost" href="<%= invoice.public_url %>" target="_blank" rel="noopener">View client page ↗</a>
+    <% } %>
+  </div>
+
+  <%- include('partials/flash') %>
+  <% if (locked) { %>
+    <div class="alert alert-info">This invoice is <strong><%= invoice.status %></strong> and locked. <%= invoice.status === 'paid' ? 'Mark it as unpaid' : 'Restore it to draft' %> to make changes.</div>
+  <% } %>
+
+  <div class="editor-grid">
+    <form method="post" action="<%= action %>" class="card editor" id="invoice-form" data-currency="<%= invoice.currency %>">
+      <fieldset <%= locked ? 'disabled' : '' %>>
+        <div class="form-section">
+          <h2 class="h-sm">Bill to</h2>
+          <div class="grid-2">
+            <label>Client name<input name="client_name" required maxlength="200" value="<%= invoice.client.name %>" placeholder="Acme Pvt Ltd"></label>
+            <label>Client email<input type="email" name="client_email" value="<%= invoice.client.email || '' %>" placeholder="accounts@acme.com"></label>
+          </div>
+          <label>Client address<textarea name="client_address" rows="2" placeholder="Optional"><%= invoice.client.address || '' %></textarea></label>
+        </div>
+
+        <div class="form-section grid-3">
+          <label>Currency
+            <select name="currency" id="currency">
+              <% CURRENCIES.forEach(function (c) { %><option value="<%= c %>" <%= c === invoice.currency ? 'selected' : '' %>><%= c %></option><% }) %>
+            </select>
+          </label>
+          <label>Issue date<input type="date" name="issue_date" required value="<%= invoice.issue_date %>"></label>
+          <label>Due date<input type="date" name="due_date" required value="<%= invoice.due_date %>"></label>
+        </div>
+
+        <div class="form-section">
+          <h2 class="h-sm">Line items</h2>
+          <div class="items">
+            <div class="items-head"><span>Description</span><span class="num">Qty</span><span class="num">Unit price</span><span class="num">Amount</span><span></span></div>
+            <div id="items">
+              <% invoice.items.forEach(function (it, i) { %>
+                <div class="item-row">
+                  <input data-field="description" name="items[<%= i %>][description]" value="<%= it.description %>" placeholder="What did you do?" maxlength="500" aria-label="Description">
+                  <input data-field="quantity" name="items[<%= i %>][quantity]" type="number" step="0.001" min="0.001" value="<%= it.quantity %>" class="num" aria-label="Quantity">
+                  <input data-field="unit_price" name="items[<%= i %>][unit_price]" type="number" step="any" min="0" value="<%= it.unit_price %>" class="num" aria-label="Unit price">
+                  <span class="num amount">–</span>
+                  <button type="button" class="icon-btn remove-item" title="Remove line" aria-label="Remove line">×</button>
+                </div>
+              <% }) %>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="add-item">+ Add line</button>
+          </div>
+          <template id="item-template">
+            <div class="item-row">
+              <input data-field="description" placeholder="What did you do?" maxlength="500" aria-label="Description">
+              <input data-field="quantity" type="number" step="0.001" min="0.001" value="1" class="num" aria-label="Quantity">
+              <input data-field="unit_price" type="number" step="any" min="0" class="num" aria-label="Unit price">
+              <span class="num amount">–</span>
+              <button type="button" class="icon-btn remove-item" title="Remove line" aria-label="Remove line">×</button>
+            </div>
+          </template>
+        </div>
+
+        <div class="form-section totals-grid">
+          <div class="grid-3 tax-fields">
+            <label>Tax label<input name="tax_label" maxlength="40" value="<%= invoice.tax_label %>"></label>
+            <label>Tax rate %<input type="number" step="0.001" min="0" max="100" name="tax_rate" value="<%= invoice.tax_rate %>" id="tax_rate"></label>
+            <label>Discount<input type="number" step="any" min="0" name="discount" value="<%= invoice.discount %>" id="discount"></label>
+          </div>
+          <dl class="totals" aria-live="polite">
+            <div><dt>Subtotal</dt><dd id="t-subtotal">–</dd></div>
+            <div><dt>Discount</dt><dd id="t-discount">–</dd></div>
+            <div><dt id="t-tax-label"><%= invoice.tax_label %></dt><dd id="t-tax">–</dd></div>
+            <div class="grand"><dt>Total</dt><dd id="t-total">–</dd></div>
+          </dl>
+        </div>
+
+        <div class="form-section">
+          <label>Notes to client<textarea name="notes" rows="3" maxlength="4000" placeholder="Thank you for your business!"><%= invoice.notes %></textarea></label>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit"><%= isNew ? 'Create draft' : 'Save changes' %></button>
+          <a class="btn btn-ghost" href="/app">Cancel</a>
+        </div>
+      </fieldset>
+    </form>
+
+    <% if (!isNew) { %>
+      <aside class="sidebar">
+        <div class="card side-card">
+          <h2 class="h-sm">Status</h2>
+          <div class="status-actions">
+            <% function statusBtn(to, label, cls) { %>
+              <form method="post" action="/app/invoices/<%= encodeURIComponent(invoice.number) %>/status">
+                <input type="hidden" name="status" value="<%= to %>">
+                <button class="btn <%= cls %> btn-block" type="submit"><%= label %></button>
+              </form>
+            <% } %>
+            <% if (invoice.status === 'draft') { statusBtn('sent', 'Mark as sent', 'btn-primary'); } %>
+            <% if (invoice.status === 'sent') { statusBtn('paid', 'Mark as paid', 'btn-success'); statusBtn('draft', 'Back to draft', 'btn-ghost'); } %>
+            <% if (invoice.status === 'paid') { statusBtn('sent', 'Mark as unpaid', 'btn-ghost'); } %>
+            <% if (invoice.status === 'void') { statusBtn('draft', 'Restore to draft', 'btn-ghost'); } %>
+            <% if (invoice.status === 'draft' || invoice.status === 'sent') { statusBtn('void', 'Void invoice', 'btn-ghost btn-danger-text'); } %>
+          </div>
+          <dl class="meta">
+            <% if (invoice.sent_at) { %><div><dt>Sent</dt><dd><%= formatDate(invoice.sent_at) %></dd></div><% } %>
+            <div><dt>Client views</dt><dd><%= invoice.view_count %><%= invoice.first_viewed_at ? ' · first ' + timeAgo(invoice.first_viewed_at) : '' %></dd></div>
+            <% if (invoice.paid_at) { %><div><dt>Paid</dt><dd><%= formatDate(invoice.paid_at) %></dd></div><% } %>
+          </dl>
+        </div>
+
+        <div class="card side-card">
+          <h2 class="h-sm">Client link</h2>
+          <% if (invoice.status === 'draft') { %>
+            <p class="small muted">Mark the invoice as sent to activate the link for your client. You can preview it now.</p>
+          <% } %>
+          <div class="copy-field">
+            <input readonly value="<%= invoice.public_url %>" id="public-url" aria-label="Client link">
+            <button class="btn btn-ghost btn-sm" type="button" data-copy="#public-url">Copy</button>
+          </div>
+          <a class="small" href="<%= invoice.public_url %>" target="_blank" rel="noopener">Open preview ↗</a>
+        </div>
+
+        <div class="card side-card">
+          <h2 class="h-sm">Activity</h2>
+          <ol class="timeline">
+            <% invoice.events.forEach(function (e) { %>
+              <li class="tl-<%= e.kind %>">
+                <span class="tl-dot <%= e.actor === 'claude' ? 'tl-claude' : '' %>"></span>
+                <span><%= e.detail %></span>
+                <time class="muted small" datetime="<%= new Date(e.at).toISOString() %>"><%= timeAgo(e.at) %></time>
+              </li>
+            <% }) %>
+          </ol>
+        </div>
+
+        <% if (invoice.status === 'draft') { %>
+          <form method="post" action="/app/invoices/<%= encodeURIComponent(invoice.number) %>/delete" data-confirm="Delete <%= invoice.number %>? This can't be undone.">
+            <button class="btn btn-ghost btn-sm btn-danger-text" type="submit">Delete draft</button>
+          </form>
+        <% } %>
+      </aside>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/foot') %>

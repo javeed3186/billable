@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <div class="page-head">
+    <div><h1>Clients</h1><p class="muted">Created automatically whenever you or Claude bill someone new.</p></div>
+  </div>
+  <div class="card">
+    <% if (!clients.length) { %>
+      <div class="empty"><p class="muted">No clients yet.</p></div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Client</th><th>Email</th><th class="num">Invoices</th><th class="num">Outstanding</th><th class="num">Paid</th></tr></thead>
+          <tbody>
+            <% clients.forEach(function (c) { %>
+              <tr>
+                <td class="strong"><a href="/app?client=<%= encodeURIComponent(c.name) %>"><%= c.name %></a></td>
+                <td class="muted"><%= c.email || '—' %></td>
+                <td class="num"><%= c.invoice_count %></td>
+                <td class="num"><%= c.outstanding %></td>
+                <td class="num"><%= c.paid %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/foot') %>
